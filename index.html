@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Otto Ninja WiFi Controller</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: #f4f6f8;
+  }
+  h1 {
+    margin-top: 20px;
+  }
+  button {
+    width: 120px;
+    height: 60px;
+    font-size: 18px;
+    margin: 10px;
+    border-radius: 12px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+  }
+  button.stop {
+    background: #e74c3c;
+  }
+  button.connect {
+    background: #3498db;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🤖 Otto Ninja 控制台</h1>
+
+<button class="connect" onclick="connectWS()">🔌 連線</button>
+
+<p id="status">未連線</p>
+
+<div>
+  <button onclick="sendCmd('forward')">⬆ 前進</button>
+</div>
+
+<div>
+  <button onclick="sendCmd('left')">⬅ 左轉</button>
+  <button class="stop" onclick="sendCmd('stop')">■ 停止</button>
+  <button onclick="sendCmd('right')">➡ 右轉</button>
+</div>
+
+<div>
+  <button onclick="sendCmd('back')">⬇ 後退</button>
+</div>
+
+<script>
+let ws;
+
+function connectWS() {
+  ws = new WebSocket("ws://192.168.4.1:81/");
+
+  ws.onopen = () => {
+    document.getElementById("status").innerText = "✅ 已連線";
+  };
+
+  ws.onclose = () => {
+    document.getElementById("status").innerText = "❌ 連線中斷";
+  };
+
+  ws.onerror = () => {
+    document.getElementById("status").innerText = "⚠️ 連線錯誤";
+  };
+
+  ws.onmessage = (event) => {
+    console.log("From Ninja:", event.data);
+  };
+}
+
+function sendCmd(cmd) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(cmd);
+  } else {
+    alert("尚未連線到 Ninja");
+  }
+}
+</script>
+
+</body>
+</html>
